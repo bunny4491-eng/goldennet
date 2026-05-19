@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>GOLDEN NET · 모바일 웹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07090c;--bg2:#0c1014;--surface:#11161c;--line:#1f2731;--line2:#2a3340;
+    --ink:#e8ecf2;--ink2:#9aa3b2;--ink3:#5b6472;--red:#ff3a2f;--redGlow:#ff5847;
+    --green:#00e08a;--gold:#f5c451;--cyan:#00c2ff;--amber:#ffb800;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none;}
+  .app{max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow:hidden;}
+  .screen{display:none;position:absolute;inset:0;overflow-y:auto;padding:20px 16px 40px;background:var(--bg);}
+  .screen.active{display:block;animation:fadeIn .3s;}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  .btn{display:flex;align-items:center;justify-content:center;padding:16px;border-radius:14px;border:none;font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:15px;cursor:pointer;width:100%;margin-top:12px;}
+  .btn-red{background:var(--red);color:#fff;}
+  .btn-green{background:var(--green);color:#001a10;}
+  .btn-ghost{background:var(--surface);color:var(--ink2);border:1px solid var(--line2);}
+  .btn-cyan{background:var(--cyan);color:#001a26;}
+
+  .card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);margin-top:12px;}
+  .card-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--ink3);margin-bottom:10px;}
+
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .back{color:var(--ink2);font-family:'JetBrains Mono',monospace;font-size:11px;background:none;border:none;}
+  .live{display:flex;align-items:center;gap:6px;border:1px solid var(--line2);padding:4px 10px;border-radius:999px;background:var(--surface);font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink2);}
+  .live .dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+  .live.red .dot{background:var(--red);}
+  .live.red{border-color:#3a1d1d;background:#1f0d0d;color:var(--redGlow);}
+
+  /* MODE SELECT */
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+  .logo{width:44px;height:44px;border-radius:10px;background:var(--red);display:grid;place-items:center;color:#fff;font-family:Anton,sans-serif;font-size:22px;}
+  .brand-title{font-family:Anton,sans-serif;font-size:18px;letter-spacing:2px;color:#fff;}
+  .brand-sub{color:var(--ink2);font-size:11px;margin-top:3px;}
+  .eyebrow{color:var(--redGlow);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;margin-bottom:8px;}
+  .headline{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:32px;line-height:1.15;color:#fff;margin-bottom:24px;}
+
+  .mode-card{border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px;background:var(--surface);cursor:pointer;transition:.15s;}
+  .mode-card:active{transform:scale(.98);}
+  .mode-card.red{border-color:var(--red);}
+  .mode-card.gold{border-color:var(--gold);}
+  .mode-num{font-family:Anton,sans-serif;font-size:28px;color:var(--ink3);}
+  .mode-title{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:20px;color:#fff;margin:6px 0 8px;}
+  .mode-desc{color:var(--ink2);font-size:13px;line-height:1.6;}
+  .mode-meta{color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;margin-top:10px;}
+
+  /* SOS BUTTON */
+  .sos-wrap{display:flex;justify-content:center;margin:24px 0;position:relative;}
+  .sos-btn{width:220px;height:220px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#ff7263,#ff3a2f 40%,#b3170d 100%);color:#fff;font-family:Anton,sans-serif;font-size:58px;letter-spacing:6px;cursor:pointer;position:relative;box-shadow:0 0 60px -10px #ff3a2faa,inset 0 -10px 30px rgba(0,0,0,.4);}
+  .sos-btn small{display:block;font-family:'Noto Sans KR',sans-serif;font-weight:800;font-size:11px;letter-spacing:2px;margin-top:6px;opacity:.9;}
+  .sos-ring{position:absolute;inset:0;border-radius:50%;border:1px solid #ff3a2f88;animation:sosRing 2.6s ease-out infinite;pointer-events:none;}
+  .sos-ring:nth-child(2){animation-delay:1.3s;}
+  @keyframes sosRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+
+  /* ETA */
+  .eta-big{font-family:Anton,sans-serif;font-size:64px;color:#fff;line-height:1;}
+  .eta-compare{color:var(--ink2);font-size:12px;margin-top:8px;font-family:'JetBrains Mono',monospace;}
+  .bar{height:4px;background:var(--line);border-radius:2px;margin-top:12px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--green);transition:width .3s;}
+
+  /* MAP */
+  .map-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;margin:12px 0;}
+  .map-badge{position:absolute;top:10px;left:10px;background:rgba(11,15,20,.9);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--redGlow);}
+
+  /* HERO CARD */
+  .hero-row{display:flex;gap:12px;align-items:center;}
+  .hero-av{width:56px;height:56px;border-radius:50%;background:#1a2330;display:grid;place-items:center;color:#fff;font-family:Anton,sans-serif;font-size:24px;border:2px solid var(--gold);}
+  .hero-name{font-weight:900;font-size:16px;color:#fff;}
+  .hero-sub{color:var(--ink2);font-size:12px;margin-top:3px;}
+  .badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .badge{border:1px solid var(--line2);padding:3px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink2);}
+  .badge.gold{color:var(--gold);border-color:#5c481c;background:#1c1709;}
+
+  /* STEPS */
+  .step{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:12px;color:var(--ink3);}
+  .step .ic{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:10px;font-family:'JetBrains Mono',monospace;}
+  .step.done{color:var(--ink);}
+  .step.done .ic{border-color:var(--green);color:var(--green);background:#0d1f17;}
+  .step.now{color:#fff;}
+  .step.now .ic{border-color:var(--red);color:var(--red);background:#1f0d0d;}
+
+  /* INCOMING */
+  .incoming-frame{border:2px solid var(--red);border-radius:16px;padding:20px;margin:16px 0;background:#1f0d0d;animation:siren 1s infinite;}
+  @keyframes siren{0%,100%{box-shadow:0 0 0 0 rgba(255,58,47,.5)}50%{box-shadow:0 0 30px 4px rgba(255,58,47,.3)}}
+  .incoming-tag{color:var(--redGlow);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;}
+  .incoming-title{font-weight:900;font-size:28px;color:#fff;margin:8px 0;}
+  .metric-row{display:flex;align-items:flex-end;gap:16px;padding:16px 0;border-bottom:1px solid #3a1d1d;}
+  .metric-big{font-family:Anton,sans-serif;font-size:72px;color:#fff;line-height:1;}
+  .metric-unit{font-size:20px;color:var(--ink2);}
+
+  /* ARRIVED */
+  .check{width:100px;height:100px;border-radius:50%;border:2px solid var(--green);display:grid;place-items:center;margin:0 auto 20px;color:var(--green);font-size:42px;}
+  .arrived-title{font-family:Anton,sans-serif;font-size:40px;text-align:center;color:#fff;letter-spacing:2px;}
+  .reward-box{border:1px solid #5c481c;background:#1c1709;border-radius:12px;padding:14px;text-align:center;margin-top:20px;}
+  .reward-amt{font-family:Anton,sans-serif;font-size:32px;color:var(--gold);}
+
+  .foot{color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;text-align:center;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);}
+
+  /* TOGGLE */
+  .toggle{width:46px;height:26px;border-radius:13px;padding:3px;cursor:pointer;transition:.2s;}
+  .toggle.on{background:#1d4d34;}
+  .toggle.off{background:#2a3340;}
+  .knob{width:20px;height:20px;border-radius:10px;background:var(--green);transition:.2s;}
+  .toggle.off .knob{background:var(--ink3);margin-left:0;}
+  .toggle.on .knob{margin-left:20px;}
+
+  /* QUICK */
+  .quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;}
+  .quick{border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center;background:var(--surface);cursor:pointer;}
+  .quick b{display:block;font-size:16px;color:#fff;margin-bottom:4px;}
+  .quick small{font-size:9px;color:var(--ink3);font-family:'JetBrains Mono',monospace;letter-spacing:1px;}
+
+  /* AUDIO */
+  .meter{display:flex;align-items:center;gap:3px;height:36px;}
+  .meter-bar{flex:1;border-radius:2px;background:var(--line2);transition:height .1s;}
+  .meter-bar.active{background:var(--red);}
+
+  .rec-btn{display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;font-size:13px;border:none;cursor:pointer;}
+  .rec-dot{width:10px;height:10px;border-radius:50%;background:#fff;}
+
+  /* ANIMATIONS */
+  @keyframes pulseRing{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ==================== MODE SELECT ==================== -->
+<div class="screen active" id="screen-mode">
+  <div class="brand">
+    <div class="logo">G</div>
+    <div>
+      <div class="brand-title">GOLDEN NET</div>
+      <div class="brand-sub">골든넷 · 이웃이 곧 골든타임이다</div>
+    </div>
+  </div>
+  <div class="eyebrow">SELECT ROLE</div>
+  <div class="headline">당신은<br/>어느 쪽인가요?</div>
+
+  <div class="mode-card red" onclick="go('reporter')">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span class="mode-num">01</span>
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--red);"></div>
+    </div>
+    <div class="mode-title">신고자 (REPORTER)</div>
+    <div class="mode-desc">긴급 상황에서 SOS 버튼 한 번이면 반경 5km 내 검증된 시민구조대가 출동합니다.</div>
+    <div class="mode-meta">· 흔들면 SOS · 음성 녹음 · GPS 자동 송출</div>
+  </div>
+
+  <div class="mode-card gold" onclick="go('hero-home')">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span class="mode-num">02</span>
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--gold);"></div>
+    </div>
+    <div class="mode-title">마을 영웅 (HERO)</div>
+    <div class="mode-desc">은퇴 소방관 · 응급구조사 · 비번 경찰관. 인근 호출이 오면 카카오택시처럼 도착 안내가 시작됩니다.</div>
+    <div class="mode-meta">· 자격 검증 완료 · 단체보험 자동 가입 · GOLD 등급</div>
+  </div>
+
+  <div class="foot">SOURCE · 소방청 2024 통계 · PROTOTYPE 0.1</div>
+</div>
+
+<!-- ==================== REPORTER HOME ==================== -->
+<div class="screen" id="screen-reporter">
+  <div class="top">
+    <button class="back" onclick="go('mode')">← MODE</button>
+    <div class="live"><div class="dot"></div><span>ON-LINE</span></div>
+  </div>
+  <div class="eyebrow">EMERGENCY · ONE TAP</div>
+  <div class="headline" style="font-size:26px;">위급할 때,<br/>단 한 번이면 됩니다.</div>
+
+  <div class="sos-wrap">
+    <div class="sos-ring"></div>
+    <div class="sos-ring"></div>
+    <button class="sos-btn" onclick="startSOS()">SOS<small>눌러서 긴급 호출</small></button>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:900;font-size:14px;color:#fff;">흔들면 SOS</div>
+        <div style="color:var(--ink2);font-size:12px;margin-top:2px;">휴대폰을 3회 강하게 흔들어 호출하세요.</div>
+      </div>
+      <div class="toggle on" id="shake-toggle" onclick="toggleShake()"><div class="knob"></div></div>
+    </div>
+  </div>
+
+  <div class="quick-row">
+    <div class="quick" onclick="startSOS()"><b>화재</b><small>FIRE</small></div>
+    <div class="quick" onclick="startSOS()"><b>심정지</b><small>CPR</small></div>
+    <div class="quick" onclick="startSOS()"><b>낙상</b><small>FALL</small></div>
+    <div class="quick" onclick="startSOS()"><b>실종</b><small>MISS</small></div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div style="color:var(--amber);font-weight:800;font-size:12px;">· 위치는 자동 송출됩니다</div>
+    <div style="color:var(--ink2);font-size:11.5px;line-height:1.6;margin-top:6px;">반경 5km 내 검증된 시민구조대에게만 호출이 갑니다. 허위 신고는 119와 동일하게 형사 처벌 대상입니다.</div>
+  </div>
+</div>
+
+<!-- ==================== REPORTER DISPATCHED ==================== -->
+<div class="screen" id="screen-dispatched">
+  <div class="top">
+    <button class="back" onclick="go('reporter')">← 취소</button>
+    <div class="live red"><div class="dot"></div><span>SOS · LIVE</span></div>
+  </div>
+
+  <div style="color:var(--green);font-weight:800;font-size:13px;padding:12px;border-radius:10px;border:1px solid #1d4d34;background:#0d2018;margin-bottom:14px;">✓ 시민구조대 출동 확정 · 1명이 당신에게 향하고 있어요</div>
+
+  <div class="map-wrap" style="aspect-ratio:4/3;">
+    <svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:linear-gradient(180deg,#070a0e,#0c1217);">
+      <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0L0 0L0 20" fill="none" stroke="#1a2129" stroke-width=".5"/></pattern></defs>
+      <rect width="400" height="300" fill="url(#g)"/>
+      <path d="M-10 200 C 60 190, 100 220, 170 210 S 300 180, 410 200" fill="none" stroke="#0e2530" stroke-width="12" stroke-linecap="round"/>
+      <path d="M-10 200 C 60 190, 100 220, 170 210 S 300 180, 410 200" fill="none" stroke="#143845" stroke-width="7" opacity=".7"/>
+      <g stroke="#2a3340" fill="none"><path d="M0 150L400 150" stroke-width="3" opacity=".5"/><path d="M200 0L200 300" stroke-width="2" opacity=".4"/><path d="M75 300L130 200L190 150L260 100L320 50" stroke-width="2" opacity=".6"/></g>
+      <circle cx="200" cy="170" r="120" fill="none" stroke="#ff3a2f" stroke-opacity=".15" stroke-dasharray="3 5"/>
+      <circle cx="200" cy="170" r="90" fill="none" stroke="#ff3a2f" stroke-opacity=".1" stroke-dasharray="3 5"/>
+      <g opacity=".5"><circle cx="100" cy="100" r="5" fill="var(--green)"/><circle cx="280" cy="110" r="5" fill="var(--green)"/><circle cx="145" cy="260" r="5" fill="var(--green)"/><circle cx="300" cy="240" r="5" fill="var(--green)"/><circle cx="250" cy="80" r="5" fill="var(--green)"/><circle cx="80" cy="220" r="5" fill="var(--green)"/><circle cx="340" cy="200" r="5" fill="var(--green)"/></g>
+      <path id="route" d="M130 100 C 140 130, 160 160, 180 170 C 190 180, 195 185, 200 170" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="200" stroke-dashoffset="200"/>
+      <g id="victim"><circle cx="200" cy="170" r="20" fill="var(--red)" opacity=".15"><animate attributeName="r" values="16;30;16" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".4;0;.4" dur="2s" repeatCount="indefinite"/></circle><circle cx="200" cy="170" r="10" fill="var(--red)"/><circle cx="200" cy="170" r="10" fill="none" stroke="#fff" stroke-width="1.5"/><text x="200" y="173" text-anchor="middle" font-family="Anton" font-size="10" fill="#fff">SOS</text></g>
+      <text x="200" y="200" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#ff5847">박정자 · 도화리 23-7</text>
+      <g id="hero-marker" style="display:none"><circle cx="130" cy="100" r="14" fill="var(--green)" opacity=".15"/><circle id="hero-dot" cx="130" cy="100" r="7" fill="var(--green)"/><circle cx="130" cy="100" r="7" fill="none" stroke="#001a10" stroke-width="1.5"/><text id="hero-text" x="130" y="102" text-anchor="middle" font-family="Anton" font-size="8" fill="#001a10">H1</text></g>
+      <text id="hero-label" x="130" y="85" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--green)" style="display:none">김영수 · 1.2km</text>
+    </svg>
+    <div class="map-badge">P0 · 심정지 의심</div>
+    <div style="position:absolute;bottom:10px;left:10px;background:rgba(11,15,20,.9);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink2);">5km 반경 · 영웅 7명</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">HERO ETA · 시민구조대 도착</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+      <div class="eta-big" id="eta-big">2:14</div>
+      <div style="text-align:right;">
+        <div class="eta-compare">거리 <span id="eta-dist">1.20</span>km</div>
+        <div class="eta-compare">119 ETA · <span style="color:var(--redGlow)">9:47</span></div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="progress-bar" style="width:0%"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">DISPATCHED HERO</div>
+    <div class="hero-row">
+      <div class="hero-av">김</div>
+      <div>
+        <div class="hero-name">김영수 · 67세</div>
+        <div class="hero-sub">전 양양소방서 소방관 32년<br/>의용소방대 손양면 분대장</div>
+        <div class="badges"><span class="badge gold">GOLD</span><span class="badge">★ 4.9</span><span class="badge">출동 12회</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">VOICE MEMO · 영웅에게 음성 전달</div>
+    <div style="color:var(--ink2);font-size:12px;margin-bottom:10px;">현장 상황을 음성으로 빠르게 전달하세요.</div>
+    <div class="meter" id="meter"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+      <span style="color:var(--ink2);font-family:'JetBrains Mono',monospace;font-size:11px;" id="rec-timer">대기</span>
+      <button class="rec-btn" id="rec-btn" onclick="toggleRec()"><div class="rec-dot" id="rec-dot"></div><span id="rec-label">녹음 시작</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">TIMELINE</div>
+    <div class="step done"><div class="ic">✓</div>SOS 신호 송출 · 위치 확인 완료</div>
+    <div class="step done"><div class="ic">✓</div>반경 5km 내 영웅 7명 매칭</div>
+    <div class="step now"><div class="ic">3</div>김영수님 출동 · 1.2km · 트럭 이동 중</div>
+    <div class="step"><div class="ic">4</div>도착 후 응급처치 시작</div>
+  </div>
+</div>
+
+<!-- ==================== HERO HOME ==================== -->
+<div class="screen" id="screen-hero-home">
+  <div class="top">
+    <button class="back" onclick="go('mode')">← MODE</button>
+    <span style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:10px;">GN-2024-A0387</span>
+  </div>
+
+  <div class="hero-row" style="margin-bottom:16px;">
+    <div class="hero-av">김</div>
+    <div style="flex:1;">
+      <div class="hero-name">안녕하세요, 영수님</div>
+      <div class="hero-sub">마을 영웅 · 양양군 손양면</div>
+    </div>
+    <div style="padding:5px 10px;border-radius:6px;border:1px solid #5c481c;background:#1c1709;color:var(--gold);font-family:Anton,sans-serif;font-size:14px;">GOLD</div>
+  </div>
+
+  <div class="card" style="border-color:var(--green);">
+    <div class="card-title">DUTY STATUS</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:900;font-size:14px;color:#fff;">출동 가능 (ON-DUTY)</div>
+        <div style="color:var(--ink2);font-size:12px;margin-top:3px;">반경 5km 호출이 자동으로 알림됩니다.</div>
+      </div>
+      <div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"><div class="knob"></div></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;">
+    <div class="card" style="text-align:center;padding:14px 8px;"><div style="font-family:Anton,sans-serif;font-size:24px;color:#fff;">12</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">출동 누적</div></div>
+    <div class="card" style="text-align:center;padding:14px 8px;"><div style="font-family:Anton,sans-serif;font-size:24px;color:#fff;">3:24</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">평균 응답</div></div>
+    <div class="card" style="text-align:center;padding:14px 8px;"><div style="font-family:Anton,sans-serif;font-size:24px;color:#fff;">4.9</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">평점</div></div>
+    <div class="card" style="text-align:center;padding:14px 8px;"><div style="font-family:Anton,sans-serif;font-size:24px;color:var(--gold);">152K</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">적립(₩)</div></div>
+  </div>
+
+  <div class="card" style="border-color:var(--red);background:#180a0a;margin-top:16px;cursor:pointer;" onclick="go('hero-incoming')">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:12px;height:12px;border-radius:50%;background:var(--red);"></div>
+      <div style="flex:1;">
+        <div style="font-weight:900;font-size:14px;color:#fff;">시뮬레이션 · 긴급 호출 받기</div>
+        <div style="color:var(--ink2);font-size:11px;margin-top:3px;">실제 운용 시 푸시 알림으로 자동 표시됩니다.</div>
+      </div>
+      <span style="color:var(--redGlow);font-size:16px;">▶</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px;cursor:pointer;" onclick="go('hero-reg')">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:900;font-size:13px;color:#fff;">마을 영웅 자격 / 인증</div>
+        <div style="color:var(--ink2);font-size:11px;margin-top:3px;">자격증 4종 · 안전교육 24h 이수 · 단체보험 가입</div>
+      </div>
+      <span style="color:var(--ink2);font-size:16px;">→</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="card-title">RECENT · 최근 출동</div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);"><span style="color:#fff;font-size:12px;">낙상 사고 · 정암리</span><span style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:11px;">+8,000</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);"><span style="color:#fff;font-size:12px;">심정지 · 도화리</span><span style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:11px;">+15,000</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;"><span style="color:#fff;font-size:12px;">주방 화재 · 손양리</span><span style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:11px;">+5,000</span></div>
+  </div>
+
+  <div style="color:var(--ink3);font-size:11px;text-align:center;margin-top:18px;">· 모든 활동은 양양군 단체보험 / 형법 §17 보호 적용</div>
+</div>
+
+<!-- ==================== HERO INCOMING ==================== -->
+<div class="screen" id="screen-hero-incoming">
+  <div class="incoming-frame">
+    <div class="incoming-tag">▲ EMERGENCY · P0 INCOMING</div>
+    <div class="incoming-title">심정지 의심<br/>호출이 들어왔어요</div>
+
+    <div class="metric-row">
+      <div class="metric-big">1.2<span class="metric-unit">km</span></div>
+      <div>
+        <div style="color:var(--ink2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;">현재 거리</div>
+        <div style="color:var(--ink);font-size:13px;margin-top:6px;">약 2분 14초 후 도착 가능</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;font-size:12px;">
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);"><span style="color:var(--ink3);">신고자</span><span style="color:#fff;font-weight:700;">박정자 (여, 64세)</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);"><span style="color:var(--ink3);">위치</span><span style="color:#fff;font-weight:700;">손양면 도화리 23-7</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);"><span style="color:var(--ink3);">증상</span><span style="color:#fff;font-weight:700;">의식 없음 · 호흡 불규칙</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);"><span style="color:var(--ink3);">119 ETA</span><span style="color:var(--redGlow);font-family:'JetBrains Mono',monospace;font-weight:700;">9:47</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;"><span style="color:var(--ink3);">당신 ETA</span><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-weight:700;">2:14</span></div>
+    </div>
+
+    <div style="color:var(--amber);font-size:11px;margin-top:14px;line-height:1.6;">· 착한 사마리아인 법 적용 · 양양군 단체보험 자동 가입</div>
+  </div>
+
+  <div style="display:flex;gap:10px;padding:0 4px;">
+    <button class="btn btn-ghost" onclick="go('hero-home')">거절</button>
+    <button class="btn btn-green" onclick="go('hero-enroute')">출동 수락 ▶</button>
+  </div>
+</div>
+
+<!-- ==================== HERO EN ROUTE ==================== -->
+<div class="screen" id="screen-hero-enroute">
+  <div class="top">
+    <button class="back" onclick="go('hero-home')">← 취소</button>
+    <div class="live"><div class="dot"></div><span>EN-ROUTE</span></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div style="width:56px;height:56px;border-radius:12px;background:#10221a;display:grid;place-items:center;color:var(--green);font-size:26px;">↑</div>
+      <div>
+        <div style="font-family:Anton,sans-serif;font-size:38px;color:#fff;">320<span style="font-size:16px;color:var(--ink2);">m</span></div>
+        <div style="color:var(--ink2);font-size:12px;margin-top:4px;">손양로 사거리에서 좌회전 → 도화리 마을회관</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink2);">
+      <span>남은 거리 · <b style="color:#fff;">1.20km</b></span>
+      <span>도착 · <b style="color:#fff;">2:14</b></span>
+    </div>
+  </div>
+
+  <div class="map-wrap" style="aspect-ratio:4/3;">
+    <svg viewBox="0 0 400 300" style="width:100%;height:100%;display:block;background:linear-gradient(180deg,#070a0e,#0c1217);">
+      <defs><pattern id="g2" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0L0 0L0 20" fill="none" stroke="#1a2129" stroke-width=".5"/></pattern></defs>
+      <rect width="400" height="300" fill="url(#g2)"/>
+      <path d="M-10 200 C 60 190, 100 220, 170 210 S 300 180, 410 200" fill="none" stroke="#0e2530" stroke-width="12" stroke-linecap="round"/>
+      <path d="M-10 200 C 60 190, 100 220, 170 210 S 300 180, 410 200" fill="none" stroke="#143845" stroke-width="7" opacity=".7"/>
+      <g stroke="#2a3340" fill="none"><path d="M0 150L400 150" stroke-width="3" opacity=".5"/><path d="M200 0L200 300" stroke-width="2" opacity=".4"/><path d="M75 300L130 200L190 150L260 100L320 50" stroke-width="2" opacity=".6"/></g>
+      <path d="M130 100 C 140 130, 160 160, 180 170 C 190 180, 195 185, 200 170" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="200" stroke-dashoffset="0" opacity=".8"/>
+      <g><circle cx="200" cy="170" r="20" fill="var(--red)" opacity=".15"><animate attributeName="r" values="16;30;16" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".4;0;.4" dur="2s" repeatCount="indefinite"/></circle><circle cx="200" cy="170" r="10" fill="var(--red)"/><circle cx="200" cy="170" r="10" fill="none" stroke="#fff" stroke-width="1.5"/><text x="200" y="173" text-anchor="middle" font-family="Anton" font-size="10" fill="#fff">SOS</text></g>
+      <g><circle cx="130" cy="100" r="14" fill="var(--green)" opacity=".15"/><circle cx="130" cy="100" r="7" fill="var(--green)"/><circle cx="130" cy="100" r="7" fill="none" stroke="#001a10" stroke-width="1.5"/><text x="130" y="102" text-anchor="middle" font-family="Anton" font-size="8" fill="#001a10">H1</text></g>
+    </svg>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+    <div class="card" style="text-align:center;padding:12px 8px;"><div style="font-family:Anton,sans-serif;font-size:22px;color:#fff;">1.20km</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">남은 거리</div></div>
+    <div class="card" style="text-align:center;padding:12px 8px;"><div style="font-family:Anton,sans-serif;font-size:22px;color:var(--green);">2:14</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">도착 ETA</div></div>
+    <div class="card" style="text-align:center;padding:12px 8px;"><div style="font-family:Anton,sans-serif;font-size:22px;color:var(--redGlow);">9:47</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">119 ETA</div></div>
+  </div>
+
+  <div class="card" style="border-color:var(--red);">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:38px;height:38px;border-radius:50%;border:1px solid var(--red);background:#231012;display:grid;place-items:center;color:var(--redGlow);font-family:Anton,sans-serif;font-size:18px;">!</div>
+      <div style="flex:1;">
+        <div style="font-weight:900;font-size:13px;color:#fff;">박정자 · 도화리 23-7</div>
+        <div style="color:var(--ink3);font-size:11px;margin-top:2px;">심정지 의심 · CPR 준비 요망</div>
+      </div>
+      <div style="width:38px;height:38px;border-radius:50%;background:#102018;display:grid;place-items:center;border:1px solid #1d4d34;color:var(--green);font-size:16px;">📞</div>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">
+      <div style="color:var(--amber);font-weight:800;font-size:12px;">· CPR 준비 요망</div>
+      <div style="color:var(--ink2);font-size:11.5px;line-height:1.6;margin-top:4px;">도착 즉시 의식·호흡 확인 → 30:2 비율 흉부압박. AED는 마을회관 입구에 있음.</div>
+    </div>
+  </div>
+
+  <div style="padding:12px;border-radius:10px;border:1px solid #3a3014;background:#1a1408;margin-top:12px;">
+    <div style="color:var(--amber);font-weight:800;font-size:12px;">▲ 착한 사마리아인 법 적용</div>
+    <div style="color:var(--ink2);font-size:11px;margin-top:4px;">활동 중 양양군 단체보험 자동 가입 · 형법 §17 보호</div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-top:16px;">
+    <button class="btn btn-ghost" onclick="go('hero-home')">취소</button>
+    <button class="btn btn-cyan" onclick="go('hero-arrived')">현장 도착 알림</button>
+  </div>
+</div>
+
+<!-- ==================== HERO ARRIVED ==================== -->
+<div class="screen" id="screen-hero-arrived">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;padding:28px;text-align:center;">
+    <div class="check">✓</div>
+    <div class="arrived-title">현장 도착</div>
+    <div style="color:var(--ink2);font-size:14px;line-height:1.7;margin-top:12px;">이웃이 골든타임을 잡았습니다.<br/>심폐소생술을 시작하세요. 30:2 비율로,<br/>가슴 정중앙을 5cm 깊이로 압박합니다.</div>
+
+    <div style="width:100%;margin-top:24px;">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;">
+        <div style="width:10px;height:10px;border-radius:50%;border:1px solid var(--green);background:#0d1f17;"></div>
+        <span style="color:#fff;font-size:12px;flex:1;">SOS 송출</span>
+        <span style="color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12px;">0:00</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;">
+        <div style="width:10px;height:10px;border-radius:50%;border:1px solid var(--green);background:#0d1f17;"></div>
+        <span style="color:#fff;font-size:12px;flex:1;">시민구조대 도착</span>
+        <span style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12px;">2:14</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;">
+        <div style="width:10px;height:10px;border-radius:50%;border:1px solid var(--line2);"></div>
+        <span style="color:var(--ink2);font-size:12px;flex:1;">119 도착 예정</span>
+        <span style="color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12px;">9:47</span>
+      </div>
+    </div>
+
+    <div class="reward-box">
+      <div style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;">로컬 보상</div>
+      <div class="reward-amt">+5,800<span style="font-size:16px;"> ₩</span></div>
+      <div style="color:var(--ink2);font-size:11px;margin-top:4px;">양양사랑상품권 적립 · 누적 157,800₩</div>
+    </div>
+  </div>
+
+  <div style="padding:16px;">
+    <button class="btn btn-ghost" onclick="go('mode')">홈으로</button>
+  </div>
+</div>
+
+<!-- ==================== HERO REGISTRATION ==================== -->
+<div class="screen" id="screen-hero-reg">
+  <div class="top">
+    <button class="back" onclick="go('hero-home')">← 뒤로</button>
+    <span style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;">VERIFIED HERO</span>
+  </div>
+
+  <div class="card" style="position:relative;overflow:hidden;">
+    <div style="position:absolute;top:14px;right:-28px;background:var(--gold);color:#1c1709;font-family:Anton,sans-serif;font-size:11px;padding:4px 36px;transform:rotate(35deg);letter-spacing:2px;">VERIFIED</div>
+    <div style="display:flex;gap:14px;">
+      <div style="width:70px;height:70px;border-radius:16px;background:#1a2330;display:grid;place-items:center;color:#fff;font-family:Anton,sans-serif;font-size:30px;border:2px solid var(--gold);position:relative;">
+        김
+        <div style="position:absolute;bottom:-8px;background:var(--gold);color:#1c1709;font-family:Anton,sans-serif;font-size:9px;padding:2px 8px;border-radius:4px;">GOLD</div>
+      </div>
+      <div>
+        <div style="font-weight:900;font-size:22px;color:#fff;">김영수</div>
+        <div style="color:var(--ink2);font-size:12px;margin-top:3px;">67세 · 양양군 손양면</div>
+        <div style="color:var(--ink);font-size:12px;margin-top:6px;line-height:1.5;">전 양양소방서 32년 · 의용소방대 손양면 분대장</div>
+        <div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;margin-top:6px;">HERO ID · GN-2024-A0387</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);">
+      <div style="text-align:center;"><div style="font-family:Anton,sans-serif;font-size:26px;color:#fff;">12</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">누적 출동</div></div>
+      <div style="text-align:center;"><div style="font-family:Anton,sans-serif;font-size:26px;color:#fff;">3:24</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">평균 응답</div></div>
+      <div style="text-align:center;"><div style="font-family:Anton,sans-serif;font-size:26px;color:#fff;">4.9</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">평점</div></div>
+      <div style="text-align:center;"><div style="font-family:Anton,sans-serif;font-size:26px;color:var(--gold);">152K</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;">적립(₩)</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title">CREDENTIALS · 자격 검증</div>
+    <div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);">
+      <div style="width:26px;height:26px;border-radius:6px;border:1px solid #1d4d34;background:#0d1f17;display:grid;place-items:center;color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;">✓</div>
+      <div><div style="color:#fff;font-weight:700;font-size:13px;">응급구조사 1급</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.5px;">면허 ER-19-44218</div></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);">
+      <div style="width:26px;height:26px;border-radius:6px;border:1px solid #1d4d34;background:#0d1f17;display:grid;place-items:center;color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;">✓</div>
+      <div><div style="color:#fff;font-weight:700;font-size:13px;">의용소방대 5년</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.5px;">손양면 분대장</div></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);">
+      <div style="width:26px;height:26px;border-radius:6px;border:1px solid #1d4d34;background:#0d1f17;display:grid;place-items:center;color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;">✓</div>
+      <div><div style="color:#fff;font-weight:700;font-size:13px;">심폐소생술 강사</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.5px;">대한적십자사 인증</div></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);">
+      <div style="width:26px;height:26px;border-radius:6px;border:1px solid #1d4d34;background:#0d1f17;display:grid;place-items:center;color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;">✓</div>
+      <div><div style="color:#fff;font-weight:700;font-size:13px;">안전교육 24h 이수</div><div style="color:var(--ink3);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.5px;">2024 양양군 보수교육</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+    <div class="card-title">REQUIREMENTS · 등록 요건</div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);"><span style="color:var(--ink);font-size:12px;">의용소방대원 / 자격증 보유자</span><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;">REQUIRED</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);"><span style="color:var(--ink);font-size:12px;">지자체 안전교육 24h 이수</span><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;">REQUIRED</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);"><span style="color:var(--ink);font-size:12px;">현장 출동 가능 거리 거주</span><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;">≤ 5km</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);"><span style="color:var(--ink);font-size:12px;">분기별 보수교육</span><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;">4h</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);"><span style="color:var(--ink);font-size:12px;">단체보험 자동 가입</span><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;">자동</span></div>
+  </div>
+
+  <div style="margin-top:18px;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);">
+    <div style="color:var(--amber);font-weight:800;font-size:12px;">· 자격은 지자체 + KFA(소방청) 데이터로 자동 검증됩니다.</div>
+    <div style="color:var(--ink2);font-size:11.5px;line-height:1.6;margin-top:4px;">모든 영웅은 단순 푸시 수신자가 아닌 '골든타임을 다룰 줄 아는 사람'으로 한정됩니다.</div>
+  </div>
+</div>
+
+<script>
+// Navigation
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// SOS Animation
+let sosTimer=null, sosProgress=0;
+function startSOS(){
+  go('dispatched');
+  sosProgress=0;
+  const route=document.getElementById('route');
+  const heroMarker=document.getElementById('hero-marker');
+  const heroLabel=document.getElementById('hero-label');
+  const etaBig=document.getElementById('eta-big');
+  const etaDist=document.getElementById('eta-dist');
+  const bar=document.getElementById('progress-bar');
+  if(route)route.style.strokeDashoffset=200;
+  if(heroMarker)heroMarker.style.display='inline';
+  if(heroLabel)heroLabel.style.display='block';
+
+  if(sosTimer)clearInterval(sosTimer);
+  sosTimer=setInterval(()=>{
+    sosProgress+=0.004;
+    if(sosProgress>=1){sosProgress=1;clearInterval(sosTimer);setTimeout(()=>go('hero-arrived'),600);}
+    if(route)route.style.strokeDashoffset=200*(1-sosProgress);
+    if(bar)bar.style.width=(sosProgress*100)+'%';
+    const rem=Math.max(0,134*(1-sosProgress));
+    const m=Math.floor(rem/60),s=Math.floor(rem%60);
+    if(etaBig)etaBig.textContent=m+':'+String(s).padStart(2,'0');
+    if(etaDist)etaDist.textContent=(1.2*(1-sosProgress)).toFixed(2);
+    // Move hero dot along path (approx)
+    const heroDot=document.getElementById('hero-dot');
+    const heroText=document.getElementById('hero-text');
+    if(heroDot&&heroText){
+      const t=sosProgress;
+      const x=130+t*70, y=100+t*70;
+      heroDot.setAttribute('cx',x);heroDot.setAttribute('cy',y);
+      heroText.setAttribute('x',x);heroText.setAttribute('y',y+2);
+    }
+  },50);
+}
+
+// Shake toggle
+function toggleShake(){
+  const t=document.getElementById('shake-toggle');
+  t.classList.toggle('on');
+  t.classList.toggle('off');
+}
+
+// Audio recording simulation
+let recTimer=null, recSec=0, recActive=false;
+function toggleRec(){
+  const btn=document.getElementById('rec-btn');
+  const dot=document.getElementById('rec-dot');
+  const label=document.getElementById('rec-label');
+  const timer=document.getElementById('rec-timer');
+  const meter=document.getElementById('meter');
+  recActive=!recActive;
+  if(recActive){
+    btn.style.background='#7a0d05';
+    dot.style.borderRadius='2px';
+    label.textContent='정지';
+    recSec=0;
+    if(recTimer)clearInterval(recTimer);
+    recTimer=setInterval(()=>{
+      recSec++;
+      const m=Math.floor(recSec/60),s=recSec%60;
+      timer.textContent='REC · '+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+      // Animate meter bars
+      if(meter){
+        meter.innerHTML='';
+        for(let i=0;i<24;i++){
+          const h=4+Math.random()*28;
+          const bar=document.createElement('div');
+          bar.className='meter-bar active';
+          bar.style.height=h+'px';
+          meter.appendChild(bar);
+        }
+        const lbl=document.createElement('span');
+        lbl.style.cssText='margin-left:8px;font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--ink3);letter-spacing:1px;';
+        lbl.textContent='LIVE';
+        meter.appendChild(lbl);
+      }
+      if(recSec>=45){toggleRec();}
+    },250);
+  }else{
+    btn.style.background='var(--red)';
+    dot.style.borderRadius='50%';
+    label.textContent='녹음 시작';
+    timer.textContent=recSec>0?'저장됨 · '+recSec+'s':'대기';
+    if(recTimer)clearInterval(recTimer);
+    if(meter){meter.innerHTML='<span style="margin-left:2px;font-family:\'JetBrains Mono\',monospace;font-size:9px;color:var(--ink3);letter-spacing:1px;">IDLE</span>';}
+  }
+}
+
+// Init meter
+(function(){
+  const meter=document.getElementById('meter');
+  if(meter){
+    for(let i=0;i<24;i++){
+      const bar=document.createElement('div');
+      bar.className='meter-bar';
+      bar.style.height='4px';
+      meter.appendChild(bar);
+    }
+    const lbl=document.createElement('span');
+    lbl.style.cssText='margin-left:8px;font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--ink3);letter-spacing:1px;';
+    lbl.textContent='IDLE';
+    meter.appendChild(lbl);
+  }
+})();
+</script>
+</body>
+</html>
